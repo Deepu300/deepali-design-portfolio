@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import "./chrome.css";
+import { FOOTER_HTML, initFunFooter } from "../FunFooter/funFooter";
+import "../FunFooter/fun-footer.css";
 
 export const RESUME_URL = "https://drive.google.com/file/d/1HYdBx19D3dtI-s927BtNuoEf9ACDUmiX/view";
 
@@ -54,17 +56,7 @@ export function SiteNav() {
 }
 
 export function SiteFooter() {
-  return (
-    <footer id="footer" className="v18-foot">
-      <div className="v18-foot__in">
-        <span>Designed &amp; built by Deepali Babuta</span>
-        <nav aria-label="Social">
-          <a href="https://www.linkedin.com/in/deepali-babuta-33165920a/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a href="mailto:deepalibabuta@gmail.com">deepalibabuta@gmail.com</a>
-          <a href="https://github.com/Deepu300" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://www.behance.net/deepalibabuta" target="_blank" rel="noopener noreferrer">Behance</a>
-        </nav>
-      </div>
-    </footer>
-  );
+  const ref = useRef(null);
+  useEffect(() => (ref.current ? initFunFooter(ref.current) : undefined), []);
+  return <div ref={ref} dangerouslySetInnerHTML={{ __html: FOOTER_HTML }} />;
 }

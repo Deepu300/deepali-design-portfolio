@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import MARKUP from "./markup";
 import { initNewHome } from "./initNewHome";
+import { FOOTER_HTML, initFunFooter } from "../FunFooter/funFooter";
+import "../FunFooter/fun-footer.css";
 import { soraFont, interTightFont, plexMonoFont } from "@/utils/fonts";
 import "./new-home.css";
 
@@ -21,8 +23,10 @@ export default function NewHome() {
       else router.push(href);
     };
     const cleanup = initNewHome({ root, navigate });
+    const cleanupFooter = initFunFooter(root);
     return () => {
       cleanup?.();
+      cleanupFooter?.();
       document.documentElement.classList.remove("nh-active");
       document.documentElement.style.overflow = "";
     };
@@ -32,7 +36,7 @@ export default function NewHome() {
     <div
       ref={ref}
       className={`nh ${soraFont.variable} ${interTightFont.variable} ${plexMonoFont.variable}`}
-      dangerouslySetInnerHTML={{ __html: MARKUP }}
+      dangerouslySetInnerHTML={{ __html: MARKUP.replace("<!--FOOTER-->", FOOTER_HTML) }}
     />
   );
 }
