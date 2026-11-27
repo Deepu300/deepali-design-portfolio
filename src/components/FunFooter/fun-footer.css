@@ -94,3 +94,21 @@
   .ff .ff-track, .ff .ff-clock .dot, .ff .ff-clock .colon { animation: none; }
   .ff .ff-title .hl path { transition: none; stroke-dashoffset: 0; }
 }
+
+/* Dark navy variant (About page) */
+.ff-dark .ff .ff-panel { background: #161B3F; color: #fff; border-top-color: #161B3F; }
+.ff-dark .ff .ff-shape { opacity: .55; }
+.ff-dark .ff .ff-ticker { border-bottom-color: rgba(255,255,255,.12); }
+.ff-dark .ff .ff-track span { color: #fff; }
+.ff-dark .ff .ff-eyebrow { color: rgba(255,255,255,.6); }
+.ff-dark .ff .ff-title { color: #fff; }
+.ff-dark .ff .ff-title .hl { color: #A9B6F2; }
+.ff-dark .ff .ff-copy { background: #fff; color: #161B3F; }
+.ff-dark .ff .ff-copy.done { background: #A9B6F2; color: #161B3F; }
+.ff-dark .ff a.ff-ghost { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); }
+.ff-dark .ff a.ff-ghost:hover { background: rgba(255,255,255,.1); }
+.ff-dark .ff a.ff-tile { color: #161B3F; }
+.ff-dark .ff .ff-bottom { border-top-color: rgba(255,255,255,.12); color: rgba(255,255,255,.65); }
+.ff-dark .ff .ff-top { color: #fff; }
+.ff-dark .ff .ff-top span { background: #fff; color: #161B3F; }
+.ff-dark, .ff-dark .ff { background: #C5CEF8; }

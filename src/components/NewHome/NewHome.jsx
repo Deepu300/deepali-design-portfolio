@@ -8,6 +8,7 @@ import { FOOTER_HTML, initFunFooter } from "../FunFooter/funFooter";
 import "../FunFooter/fun-footer.css";
 import { soraFont, interTightFont, plexMonoFont } from "@/utils/fonts";
 import "./new-home.css";
+import { bindNavFx, resumeWipe } from "../NavFx/navFx";
 
 // The new home page: opener → intro → work. Markup is static; behaviour lives in initNewHome.
 export default function NewHome() {
@@ -24,7 +25,19 @@ export default function NewHome() {
     };
     const cleanup = initNewHome({ root, navigate });
     const cleanupFooter = initFunFooter(root);
+    const cleanupNav = bindNavFx(root.querySelector("header.nav"), {
+      navigate,
+      blob: () => root.querySelector("#navBlobInner svg"),
+      onSamePage: (href) => {
+        if (!href.startsWith("#")) return false;
+        const t = root.querySelector(href);
+        if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 80, behavior: "smooth" });
+        return true;
+      },
+    });
+    resumeWipe();
     return () => {
+      cleanupNav?.();
       cleanup?.();
       cleanupFooter?.();
       document.documentElement.classList.remove("nh-active");

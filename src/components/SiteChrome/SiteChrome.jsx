@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import "./chrome.css";
 import { FOOTER_HTML, initFunFooter } from "../FunFooter/funFooter";
 import "../FunFooter/fun-footer.css";
+import { bindNavFx, resumeWipe } from "../NavFx/navFx";
 
 export const RESUME_URL = "https://drive.google.com/file/d/1HYdBx19D3dtI-s927BtNuoEf9ACDUmiX/view";
 
@@ -33,11 +34,25 @@ function Blob() {
   );
 }
 
+const NAV = [
+  { href: "/#work", label: "Work", fx: "#6F8FE0", match: "/work" },
+  { href: "/play", label: "Play", fx: "#F6B8E8", match: "/play", hideSm: true },
+  { href: "/about", label: "About", fx: "#C5CEF8", match: "/about" },
+];
+
 export function SiteNav() {
   const pathname = usePathname() || "";
+  const router = useRouter();
+  const ref = useRef(null);
   const cur = (p) => (pathname.startsWith(p) ? "page" : undefined);
+  useEffect(() => bindNavFx(ref.current, {
+    navigate: (href) => router.push(href),
+    blob: () => ref.current && ref.current.querySelector(".v18-blob svg"),
+    onSamePage: (href) => href === window.location.pathname,
+  }), [router]);
+  useEffect(() => { resumeWipe(); }, [pathname]);
   return (
-    <header className="v18-nav">
+    <header className="v18-nav" ref={ref}>
       <div className="v18-nav__in">
         <Link className="v18-brand" href="/">
           <span className="v18-logo">Dee</span>
@@ -45,9 +60,15 @@ export function SiteNav() {
           <span className="v18-role">Product + Interaction Designer</span>
         </Link>
         <ul className="v18-links">
-          <li><Link href="/#work" aria-current={cur("/work")}>Work</Link></li>
-          <li className="v18-hide-sm"><Link href="/play" aria-current={cur("/play")}>Play</Link></li>
-          <li><Link href="/about" aria-current={cur("/about")}>About</Link></li>
+          {NAV.map((n) => (
+            <li key={n.href} className={n.hideSm ? "v18-hide-sm" : undefined}>
+              <Link href={n.href} data-fx={n.fx} aria-current={cur(n.match)} aria-label={n.label}>
+                {[...n.label].map((ch, i) => (
+                  <span key={i} className="nfx-l" aria-hidden="true" style={{ transitionDelay: `${i * 25}ms` }}>{ch}</span>
+                ))}
+              </Link>
+            </li>
+          ))}
           <li><a className="v18-resume" href={RESUME_URL} target="_blank" rel="noopener noreferrer">Resume</a></li>
         </ul>
       </div>
@@ -57,6 +78,8 @@ export function SiteNav() {
 
 export function SiteFooter() {
   const ref = useRef(null);
+  const pathname = usePathname() || "";
   useEffect(() => (ref.current ? initFunFooter(ref.current) : undefined), []);
-  return <div ref={ref} dangerouslySetInnerHTML={{ __html: FOOTER_HTML }} />;
+  // The About page gets the dark navy footer.
+  return <div ref={ref} className={pathname.startsWith("/about") ? "ff-dark" : undefined} dangerouslySetInnerHTML={{ __html: FOOTER_HTML }} />;
 }
