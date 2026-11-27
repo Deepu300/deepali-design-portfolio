@@ -21,15 +21,15 @@ const SHAPES = {
 const BLOB = (c) => `<svg viewBox="0 0 40 40"><path d="M20 4c9 0 15 6 15 14 0 6-4 10-8 12v5a3.5 3.5 0 0 1-7 0v-3h-1v3a3.5 3.5 0 0 1-7 0v-5c-4-2-8-6-8-12C4 10 11 4 20 4Z" fill="${c}"/><circle cx="14.5" cy="16" r="5" fill="#fff"/><circle cx="25.5" cy="16" r="5" fill="#fff"/><circle class="ff-pu" cx="14.5" cy="16" r="2.3" fill="#111"/><circle class="ff-pu" cx="25.5" cy="16" r="2.3" fill="#111"/></svg>`;
 
 const TRAITS = ["Curious", "Builder", "AI-native", "Coder", "Storyteller", "Artist", "Based in NYC"];
-const tickerRow = () => TRAITS.map((t, i) => `${t}<i aria-hidden="true">${SHAPES[["star", "circle", "burst", "square"][i % 4]]([C.peach, C.pink, C.red, "#fff"][i % 4])}</i>`).join("");
+const tickerRow = () => TRAITS.map((t, i) => `${t}<i aria-hidden="true">${SHAPES[["star", "circle", "burst", "square"][i % 4]]([C.red, C.blue, C.plum, C.pink][i % 4])}</i>`).join("");
 
 export const FOOTER_HTML = `
 <footer id="footer" class="ff" aria-label="Say hi">
   <div class="ff-panel">
     <div class="ff-clip" aria-hidden="true">
-      <span class="ff-shape" data-d="1.2" style="width:120px;height:120px;right:-30px;top:-34px">${SHAPES.burst(C.plum)}</span>
-      <span class="ff-shape" data-d=".8" style="width:46px;height:46px;left:46%;bottom:86px">${SHAPES.star(C.peach)}</span>
-      <span class="ff-shape" data-d=".6" style="width:150px;height:150px;left:-40px;bottom:-60px">${SHAPES.arc(C.red)}</span>
+      <span class="ff-shape" data-d="1.2" style="width:96px;height:96px;right:-26px;top:-30px">${SHAPES.burst(C.plum)}</span>
+      <span class="ff-shape" data-d=".8" style="width:34px;height:34px;left:46%;bottom:64px">${SHAPES.star(C.blue)}</span>
+      <span class="ff-shape" data-d=".6" style="width:120px;height:120px;left:-36px;bottom:-56px">${SHAPES.arc(C.red)}</span>
       <span class="ff-shape" data-d="1" style="width:22px;height:22px;right:32%;top:118px">${SHAPES.circle(C.pink)}</span>
     </div>
     <div class="ff-crew">
@@ -48,10 +48,10 @@ export const FOOTER_HTML = `
         </div>
       </div>
       <nav class="ff-socials" aria-label="Elsewhere">
-        <a class="ff-tile" style="--r:-3deg;background:${C.peach}" href="https://www.linkedin.com/in/deepali-babuta-33165920a/" target="_blank" rel="noopener noreferrer"><small>Connect</small><b>LinkedIn <em>↗</em></b></a>
-        <a class="ff-tile" style="--r:2.5deg;background:${C.pink}" href="https://www.behance.net/deepalibabuta" target="_blank" rel="noopener noreferrer"><small>More work</small><b>Behance <em>↗</em></b></a>
+        <a class="ff-tile" style="--r:-3deg;background:#FFE6DA" href="https://www.linkedin.com/in/deepali-babuta-33165920a/" target="_blank" rel="noopener noreferrer"><small>Connect</small><b>LinkedIn <em>↗</em></b></a>
+        <a class="ff-tile" style="--r:2.5deg;background:#F9E0F5" href="https://www.behance.net/deepalibabuta" target="_blank" rel="noopener noreferrer"><small>More work</small><b>Behance <em>↗</em></b></a>
         <a class="ff-tile" style="--r:2deg;background:#fff" href="https://github.com/Deepu300" target="_blank" rel="noopener noreferrer"><small>Code</small><b>GitHub <em>↗</em></b></a>
-        <a class="ff-tile" style="--r:-2.5deg;background:${C.red};color:#fff" href="mailto:${EMAIL}"><small>Write</small><b>Email <em>↗</em></b></a>
+        <a class="ff-tile" style="--r:-2.5deg;background:#DFE7FB" href="mailto:${EMAIL}"><small>Write</small><b>Email <em>↗</em></b></a>
       </nav>
     </div>
     <div class="ff-bottom">
