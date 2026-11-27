@@ -33,11 +33,10 @@ export const FOOTER_HTML = `
       <span class="ff-shape" data-d="1" style="width:22px;height:22px;right:32%;top:118px">${SHAPES.circle(C.pink)}</span>
     </div>
     <div class="ff-crew">
-      <button class="ff-buddy" style="left:9%" data-say="hi!" aria-label="Say hi">${BLOB(C.red)}<span class="ff-bubble">hi!</span></button>
-      <button class="ff-buddy" style="left:calc(9% + 54px);width:46px;height:46px" data-say="hey!" aria-label="Say hey">${BLOB(C.pink)}<span class="ff-bubble">hey!</span></button>
+      <button class="ff-buddy" style="left:max(4vw, 18px)" data-say="hi!" aria-label="Say hi">${BLOB(C.red)}<span class="ff-bubble">hi!</span></button>
+      <button class="ff-buddy" style="left:calc(max(4vw, 18px) + 54px);width:46px;height:46px" data-say="hey!" aria-label="Say hey">${BLOB(C.pink)}<span class="ff-bubble">hey!</span></button>
       <button class="ff-buddy" style="right:10%" data-say="yo!" aria-label="Say yo">${BLOB(C.plum)}<span class="ff-bubble">yo!</span></button>
     </div>
-    <div class="ff-ticker" aria-hidden="true"><div class="ff-track"><span>${tickerRow()}</span><span>${tickerRow()}</span></div></div>
     <div class="ff-main">
       <div>
         <p class="ff-eyebrow">Say hi</p>
