@@ -37,6 +37,6 @@ export const frauncesFont = Fraunces({
 // New home design
 import { Sora, Inter_Tight, IBM_Plex_Mono } from "next/font/google";
 
-export const soraFont = Sora({ subsets: ["latin"], weight: ["600", "700"], display: "swap", variable: "--font-sora" });
-export const interTightFont = Inter_Tight({ subsets: ["latin"], weight: ["500", "600", "700", "800"], display: "swap", variable: "--font-inter-tight" });
+export const soraFont = Sora({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-sora" });
+export const interTightFont = Inter_Tight({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], display: "swap", variable: "--font-inter-tight" });
 export const plexMonoFont = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], display: "swap", variable: "--font-plex-mono" });

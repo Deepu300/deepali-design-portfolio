@@ -270,3 +270,56 @@ body {
 
 /* new home page: plain white canvas */
 html.nh-active, html.nh-active body { background: #fff !important; }
+
+/* ---------- v18 design system, applied site-wide ---------- */
+:root {
+  --primary-color: #ffffff;
+  --font-afacad: var(--font-inter-tight), "Inter Tight", system-ui, -apple-system, sans-serif;
+}
+body.v18,
+body.v18.bg-main,
+.v18 .bg-main {
+  background: #fff !important;
+  color: #111;
+}
+body.v18 {
+  font-family: var(--font-inter-tight), "Inter Tight", system-ui, -apple-system, sans-serif;
+}
+/* Case studies share one variable set; point it at the v18 type and colours (content untouched). */
+html body [class*="_page__"] {
+  --bg: #fff;
+  --font-h: var(--font-sora), "Sora", system-ui, sans-serif;
+  --font-b: var(--font-inter-tight), "Inter Tight", system-ui, sans-serif;
+  --font-s: var(--font-sora), "Sora", system-ui, sans-serif;
+  --font-m: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+  --display: var(--font-sora), "Sora", system-ui, sans-serif;
+}
+html body [class*="_page__"] :is(h1, h2, h3) {
+  letter-spacing: -0.03em;
+}
+/* About */
+.v18 .about-heading,
+.v18 .about-card-title {
+  font-family: var(--font-sora), "Sora", system-ui, sans-serif;
+  color: #111;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.v18 .about-copy,
+.v18 .about-contact,
+.v18 .about-contact__value,
+.v18 .about-card-body {
+  color: #6b6b6b;
+}
+.v18 .about-contact__label {
+  color: #111;
+  font-family: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.8em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* page title block used on Play */
+.v18-page-head { width: min(1180px, 88%); margin: 0 auto; padding: clamp(48px, 7vw, 96px) 0 0; }
+.v18-page-head h1 { font-family: var(--font-sora), "Sora", system-ui, sans-serif; font-weight: 700; font-size: clamp(32px, 4.2vw, 52px); letter-spacing: -0.045em; line-height: 1.05; color: #111; }
+.v18-page-head p { margin-top: 10px; color: #6b6b6b; font-size: 17px; }
+.v18 .play-page { padding-top: 2.5rem; }

@@ -21,6 +21,7 @@ const Provider = ({ children, ...props }) => {
       attribute="class"
       storageKey="portfolio-theme"
       defaultTheme="light"
+      forcedTheme="light"
       enableSystem={false}
       disableTransitionOnChange={false}
     >

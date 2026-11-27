@@ -115,7 +115,7 @@ async function typeInto(line, text, speed) {
 
 async function run() {
   let seen = false; try { seen = sessionStorage.getItem('nh-intro') === '1'; } catch (e) {}
-  if (RM || seen || !eyesEl || !iblob || !story) { finish(); return; }
+  if (RM || seen || location.hash === '#work' || !eyesEl || !iblob || !story) { finish(); if (location.hash === '#work') document.getElementById('work')?.scrollIntoView(); return; }
   [eyesEl, story].forEach(el => el && el.addEventListener('click', finish));
   try {
     /* 1. one continuous character: the red screen is its face, zoomed in close */

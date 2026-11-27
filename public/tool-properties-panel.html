@@ -18,7 +18,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Afacad:wght@400;500;600;700&family=Cousine:ital,wght@0,400;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site-header.css">
 <style>
 /* ── Fonts (exact) ─────────────────────────── */
 @font-face {
@@ -1149,24 +1148,38 @@ button { font: inherit; }
   }
 
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v18/chrome.css">
+<style>
+/* v18 design system: same tokens as the rest of the site (content untouched) */
+html:root {
+  --bg: #fff;
+  --font-h: "Sora", system-ui, sans-serif;
+  --font-b: "Inter Tight", system-ui, sans-serif;
+  --font-s: "Sora", system-ui, sans-serif;
+  --font-m: "IBM Plex Mono", ui-monospace, monospace;
+}
+html, body { background: #fff; }
+h1, h2, h3 { letter-spacing: -0.03em; }
+</style>
 </head>
 
 <body>
-  <header class="site-header">
-    <nav class="site-nav" aria-label="Primary">
-      <a href="/" class="brand">
-        <span class="brand__dee">Dee</span>
-        <img src="/images/lotus.png?v=2" alt="" class="brand__lotus" width="36" height="36" aria-hidden="true" />
-        <span class="brand__role">Product Designer</span>
-      </a>
-      <ul class="nav-list">
-        <li><a class="nav-link is-active" href="/#projects" aria-current="page">Work</a></li>
-        <li><a class="nav-link" href="/play">Play</a></li>
-        <li><a class="nav-link" href="/about">About</a></li>
-        <li><a class="nav-link" href="https://drive.google.com/file/d/1HYdBx19D3dtI-s927BtNuoEf9ACDUmiX/view" target="_blank" rel="noopener noreferrer">Resume</a></li>
-      </ul>
-    </nav>
-  </header>
+  <header class="v18-nav">
+  <div class="v18-nav__in">
+    <a class="v18-brand" href="/">
+      <span class="v18-logo">Dee</span>
+      <span class="v18-blob" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4c9 0 15 6 15 14 0 6-4 10-8 12v5a3.5 3.5 0 0 1-7 0v-3h-1v3a3.5 3.5 0 0 1-7 0v-5c-4-2-8-6-8-12C4 10 11 4 20 4Z" fill="#6F8FE0"/><circle cx="14.5" cy="16" r="5" fill="#fff"/><circle cx="25.5" cy="16" r="5" fill="#fff"/><circle class="pu" cx="14.5" cy="16" r="2.3" fill="#111"/><circle class="pu" cx="25.5" cy="16" r="2.3" fill="#111"/></svg></span>
+      <span class="v18-role">Product + Interaction Designer</span>
+    </a>
+    <ul class="v18-links">
+      <li><a href="/#work" aria-current="page">Work</a></li>
+      <li class="v18-hide-sm"><a href="/play">Play</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a class="v18-resume" href="https://drive.google.com/file/d/1HYdBx19D3dtI-s927BtNuoEf9ACDUmiX/view" target="_blank" rel="noopener noreferrer">Resume</a></li>
+    </ul>
+  </div>
+</header>
 
   <div class="progress" aria-hidden="true"><div class="progress__bar" id="progressBar"></div></div>
 
@@ -1583,21 +1596,30 @@ button { font: inherit; }
   </main>
   </div>
 
-  <footer id="footer" class="site-footer">
-    <div class="site-footer__inner">
-      <p class="site-footer__credit">
-        Designed with
-        <img src="/images/footer-heart.png" alt="" class="site-footer__heart" width="16" height="13" />
-        by Deepali
-      </p>
-      <nav class="site-footer__links" aria-label="Social">
-        <a href="https://www.linkedin.com/in/deepali-babuta-33165920a/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="mailto:deepalibabuta@gmail.com">Email</a>
-        <a href="https://x.com/" target="_blank" rel="noopener noreferrer">X</a>
-        <a href="https://github.com/Deepu300" target="_blank" rel="noopener noreferrer">Github</a>
-      </nav>
-    </div>
-  </footer>
+  <footer id="footer" class="v18-foot">
+  <div class="v18-foot__in">
+    <span>Designed &amp; built by Deepali Babuta</span>
+    <nav aria-label="Social">
+      <a href="https://www.linkedin.com/in/deepali-babuta-33165920a/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="mailto:deepalibabuta@gmail.com">deepalibabuta@gmail.com</a>
+      <a href="https://github.com/Deepu300" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.behance.net/deepalibabuta" target="_blank" rel="noopener noreferrer">Behance</a>
+    </nav>
+  </div>
+</footer>
+<script>
+/* v18 nav: the blue character's eyes follow the cursor */
+(function () {
+  var pu = document.querySelectorAll('.v18-blob .pu');
+  window.addEventListener('pointermove', function (e) {
+    pu.forEach(function (p) {
+      var b = p.ownerSVGElement.getBoundingClientRect();
+      var a = Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2));
+      p.setAttribute('transform', 'translate(' + (Math.cos(a) * 2.4).toFixed(2) + ' ' + (Math.sin(a) * 2.4).toFixed(2) + ')');
+    });
+  });
+})();
+</script>
 
 <script>
 (function () {

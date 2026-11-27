@@ -1,9 +1,8 @@
 import "./globals.css";
 import Script from "next/script";
-import { Footer } from "@/components";
-import RootNavbar from "@/components/RootNavbar";
+import { SiteNav, SiteFooter } from "@/components/SiteChrome/SiteChrome";
 import Provider from "./provider";
-import { louisGeorgeCafeFont, frauncesFont } from "@/utils/fonts";
+import { louisGeorgeCafeFont, frauncesFont, soraFont, interTightFont, plexMonoFont } from "@/utils/fonts";
 import PageTransition from "../components/PageTransition";
 import AOSWrapper from "@/components/AOSWrapper";
 
@@ -50,12 +49,12 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body className={`${louisGeorgeCafeFont.className} ${frauncesFont.variable} bg-main`}>
+      <body className={`${louisGeorgeCafeFont.className} ${frauncesFont.variable} ${soraFont.variable} ${interTightFont.variable} ${plexMonoFont.variable} bg-main v18`}>
         <Provider>
-          <RootNavbar />
+          <SiteNav />
           <AOSWrapper />
           <PageTransition>{children}</PageTransition>
-          <Footer />
+          <SiteFooter />
         </Provider>
       </body>
     </html>

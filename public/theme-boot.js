@@ -1,8 +1,8 @@
+// The v18 design is light-only: clear any saved dark preference from the old site.
 (() => {
   try {
-    if (localStorage.getItem("portfolio-theme") === "dark") {
-      document.documentElement.classList.add("dark");
-    }
+    document.documentElement.classList.remove("dark");
+    if (localStorage.getItem("portfolio-theme") === "dark") localStorage.setItem("portfolio-theme", "light");
   } catch (e) {
     /* ignore */
   }
