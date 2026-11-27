@@ -1,3 +1,5 @@
+import PROJECTS from "./projectData";
+
 // New home page behaviour: opener (eyes → typewriter → taxi), nav mascot, work grid and transitions.
 // Runs once the static markup is mounted; returns a cleanup function.
 export function initNewHome({ root, navigate }) {
@@ -27,19 +29,12 @@ const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;
 const SPRING = 'cubic-bezier(.34,1.45,.64,1)';
 
 /* ---------- work (content from deepalibabuta.in) ---------- */
-const WORK = [
-  { short: 'Shape Properties Panel', t: 'Redesigning Adobe Illustrator’s Shape Tools panel for discoverability', meta: ['Adobe Internship', 'AI', 'GenAI'], href: '/tool-properties-panel.html', img: '/adobe1.png', img2: '/adobe2.png', fb: '#e9e4f7' },
-  { short: 'Gesture Authentication', t: 'Logging in seamlessly with hand gestures instead of passwords', meta: ['AI', 'Gesture LLM', 'Computer Vision'], href: '/gesture-authentication.html', img: '/gesture-1.png', img2: '/gesture-2.png', fb: '#f3e6e6' },
-  { short: 'Haptic Wallpapers', t: 'Interactive wallpapers that respond to your touch with real textures', meta: ['Haptic Feedback', 'Lab study', 'Multisensory'], href: '/work/haptic-wallpapers', img: '/haptics.jpg', img2: '/haptics2.png', fb: '#e6ebf5' },
-  { short: 'Soundscape Navigation', t: 'Audio-first walking navigation that keeps people present, not on their screen', meta: ['Google', 'New Feature', 'Multimodal'], href: '/work/soundscape-navigation', img: '/images/sound-scape/soundscape1.jpeg', img2: '/images/sound-scape/soundscape2.jpeg', fb: '#e6ebf5' },
-  { short: 'Desi Cart', t: 'Helping people discover authentic GI products and MSMEs scale online', meta: ['E-commerce', 'Branding', 'Social Impact'], href: 'https://www.behance.net/gallery/179269803/Desi-Cart-Reviving-Indian-Art-Connecting-Consumers', img: '/desicart1.png', img2: '/desicart2.png', fb: '#f6efe6', ext: true },
-  { short: 'Alzheic', t: 'An assistive ring that eases anxiety for people living with Alzheimer’s', meta: ['Accessibility', 'Wearable', 'Health'], href: 'https://www.behance.net/gallery/182728175/ALZHEIC-Assistive-ring-for-people-with-Alzheimer', img: '/alz1.png', img2: '/alz2.png', fb: '#eef1ec', ext: true }
-];
+const WORK = PROJECTS;
 const grid = document.getElementById('grid');
 grid.innerHTML = WORK.map(w => `
-  <a class="wcard" href="${esc(w.href)}"${w.ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>
+  <a class="wcard" href="#${w.id}">
     <div class="wimg" style="--fb:${w.fb}"><img alt="${esc(w.short)}" src="${esc(w.img)}" loading="lazy"><img class="hov" alt="" src="${esc(w.img2)}" loading="lazy"></div>
-    <h3>${esc(w.t)} <span class="arr" aria-hidden="true">${w.ext ? '↗' : '→'}</span></h3>
+    <h3>${esc(w.card)} <span class="arr" aria-hidden="true">→</span></h3>
     <p class="meta">${w.meta.map(esc).join(' · ')}</p>
   </a>`).join('');
 grid.querySelectorAll('img.hov').forEach(img => { img.addEventListener('load', () => img.classList.add('ok')); if (img.complete && img.naturalWidth) img.classList.add('ok'); img.addEventListener('error', () => img.remove()); });
@@ -115,7 +110,7 @@ async function typeInto(line, text, speed) {
 
 async function run() {
   let seen = false; try { seen = sessionStorage.getItem('nh-intro') === '1'; } catch (e) {}
-  if (RM || seen || location.hash === '#work' || !eyesEl || !iblob || !story) { finish(); if (location.hash === '#work') document.getElementById('work')?.scrollIntoView(); return; }
+  if (RM || seen || location.hash === '#work' || WORK.some(w => '#' + w.id === location.hash) || !eyesEl || !iblob || !story) { finish(); if (location.hash === '#work') document.getElementById('work')?.scrollIntoView(); return; }
   [eyesEl, story].forEach(el => el && el.addEventListener('click', finish));
   try {
     /* 1. one continuous character: the red screen is its face, zoomed in close */
@@ -255,41 +250,139 @@ async function run() {
 run();
 
 
-/* ---------- work cards: hover pill + grow-from-card transition into the case study ---------- */
+/* ---------- project pages (v18 layout): hover pill, grow-from-card open, shrink-back close ---------- */
 {
+  const shade = document.getElementById('shade');
+  const proj = document.getElementById('proj'), pc = document.getElementById('pcontent');
   const tip = document.getElementById('ctip');
   const cardsEls = [...grid.querySelectorAll('.wcard')];
-  let tx = 0, ty = 0, cx = 0, cy = 0;
+  let tx = 0, ty = 0, cx = 0, cy = 0, started = false, current = -1, busy = false;
   cardsEls.forEach((c, i) => {
-    c.addEventListener('mouseenter', () => { tip.textContent = `View ${WORK[i].short} ${WORK[i].ext ? '↗' : '→'}`; tip.classList.add('on'); });
+    c.addEventListener('mouseenter', () => { tip.textContent = `View ${WORK[i].short} →`; tip.classList.add('on'); });
     c.addEventListener('mouseleave', () => tip.classList.remove('on'));
   });
-  let started = false;
   addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; if (!started) { cx = tx; cy = ty; started = true; } });
   (function tl() { if (!alive()) return; cx += (tx - cx) * .22; cy += (ty - cy) * .22; tip.style.left = cx + 'px'; tip.style.top = cy + 'px'; requestAnimationFrame(tl); })();
-  const EASE = 'cubic-bezier(.7,0,.2,1)', DUR = 720;
+
+  const imgHTML = w => `<img alt="" src="${esc(w.img)}" onerror="this.remove()">`;
+  const mediaHTML = list => !list || !list.length ? '' : `<div class="pmedia n${list.length}">${list.map(m => /\.mp4$/i.test(m)
+    ? `<video src="${esc(m)}" autoplay muted loop playsinline preload="metadata"></video>`
+    : `<img src="${esc(m)}" alt="" loading="lazy">`).join('')}</div>`;
+  function render(i) {
+    const d = WORK[i], nx = WORK[(i + 1) % WORK.length];
+    const sid = t => 's-' + t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    pc.innerHTML = `
+      <header class="phead">
+        <p class="eyebrow rv">${esc(d.eyebrow)}</p>
+        <h1 id="ptitle">${esc(d.title).split(' ').map(x => `<span class="w">${x} </span>`).join('')}</h1>
+        <p class="psub rv">${esc(d.sub)}</p>
+        <dl class="pmeta rv">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      </header>
+      <div class="phero rv"><div class="img" id="pheroImg" style="--fb:${d.fb}">${imgHTML(d)}</div></div>
+      ${d.stats.length ? `<div class="stats rv">${d.stats.map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
+      <div class="pbody">
+        <nav class="toc" aria-label="Sections">${d.secs.map(([h]) => `<a href="#${d.id}" data-s="${sid(h)}">${esc(h)}</a>`).join('')}</nav>
+        <div>${d.secs.map(([h, ps, media]) => `<section class="psec rv" id="${sid(h)}"><h2>${esc(h)}</h2>${ps[0] === '__cta__'
+          ? `<p>The full process, research and visuals live on Behance.</p><a class="pcta" href="${esc(d.href)}" target="_blank" rel="noopener noreferrer">View on Behance ↗</a>`
+          : ps.map(t => `<p>${esc(t)}</p>`).join('')}${mediaHTML(media)}</section>`).join('')}</div>
+      </div>
+      <div class="pnext"><button id="nextB"><span><span class="lbl">Next project</span><span class="nt">${esc(nx.title)} →</span></span><span class="nimg" style="--fb:${nx.fb}">${imgHTML(nx)}</span></button></div>`;
+    document.getElementById('pcount').textContent = `${String(i + 1).padStart(2, '0')} / ${String(WORK.length).padStart(2, '0')}`;
+    pc.querySelectorAll('.toc a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById(a.dataset.s).scrollIntoView({ behavior: 'smooth' }); }));
+    document.getElementById('nextB').addEventListener('click', () => switchTo((i + 1) % WORK.length));
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root: proj, threshold: .08 });
+    pc.querySelectorAll('.rv').forEach(el => io.observe(el));
+    const secs = [...pc.querySelectorAll('.psec')], links = [...pc.querySelectorAll('.toc a')];
+    proj.onscroll = () => { let k = 0; secs.forEach((sct, j) => { if (sct.getBoundingClientRect().top < 160) k = j; }); links.forEach((l, j) => l.classList.toggle('on', j === k)); };
+  }
+  function revealTitle(delay) {
+    const words = [...pc.querySelectorAll('#ptitle .w')];
+    if (RM) { pc.querySelectorAll('.rv').forEach(el => el.classList.add('in')); return; }
+    words.forEach((w, i) => w.animate([{ opacity: 0, filter: 'blur(10px)', transform: 'translateY(.3em)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
+      { duration: 650, delay: delay + i * 70, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  }
+  const EASE = 'cubic-bezier(.7,0,.2,1)', DUR = 760;
   const rectClip = (r, rad) => `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round ${rad}px)`;
-  const box = r => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-  let going = false;
-  cardsEls.forEach((c, i) => c.addEventListener('click', e => {
-    const w = WORK[i];
-    if (w.ext || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1 || going) return;
-    e.preventDefault(); going = true; tip.classList.remove('on');
-    const card = c.querySelector('.wimg'), from = card.getBoundingClientRect();
-    if (RM) { navigate(w.href); return; }
-    // white page grows out of the card while its image glides up into a hero spot
-    const page = document.createElement('div'); page.className = 'nh-page';
+  const flyBox = (w, srcImg) => {
     const f = document.createElement('div'); f.className = 'flyimg'; f.style.setProperty('--fb', w.fb);
-    const im = card.querySelector('img:not(.hov)'); if (im && im.naturalWidth) f.innerHTML = `<img alt="" src="${esc(im.src)}">`;
-    root.append(page, f);
-    const tw2 = Math.min(1040, innerWidth - 48), th2 = tw2 * 9 / 16 * .62;
-    const to = { left: (innerWidth - tw2) / 2, top: 96, width: tw2, height: th2 };
-    page.animate([{ clipPath: rectClip(from, 16) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: DUR, easing: EASE, fill: 'forwards' });
-    f.animate([{ ...box(from), borderRadius: '16px', opacity: 1 }, { ...box({ ...to, right: 0, bottom: 0 }), borderRadius: '20px', opacity: 1, offset: .85 }, { ...box({ ...to, right: 0, bottom: 0 }), borderRadius: '20px', opacity: 0 }],
-      { duration: DUR + 160, easing: EASE, fill: 'forwards' }).finished.then(() => navigate(w.href));
+    if (srcImg && srcImg.naturalWidth) f.innerHTML = `<img alt="" src="${esc(srcImg.src)}">`;
+    root.appendChild(f); return f;
+  };
+  const box = r => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  const headRV = () => [...pc.querySelectorAll('.phead .rv')];
+  async function open(i, fromHash) {
+    if (busy || current === i) return; busy = true; current = i;
+    tip.classList.remove('on');
+    if (location.hash !== '#' + WORK[i].id) history.replaceState(null, '', '#' + WORK[i].id);
+    render(i);
+    proj.classList.add('show'); proj.scrollTop = 0; document.documentElement.style.overflow = 'hidden';
+    if (RM || fromHash) {
+      revealTitle(0); pc.querySelectorAll('.rv').forEach(el => el.classList.add('in')); busy = false; proj.focus({ preventScroll: true }); return;
+    }
+    const card = cardsEls[i].querySelector('.wimg'), hero = document.getElementById('pheroImg');
+    const from = card.getBoundingClientRect(), to = hero.getBoundingClientRect();
+    hero.parentElement.classList.add('in'); hero.style.visibility = 'hidden';
+    const f = flyBox(WORK[i], card.querySelector('img:not(.hov)'));
+    card.style.visibility = 'hidden';
+    shade.classList.add('on');
+    const grow = proj.animate([{ clipPath: rectClip(from, 16) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: DUR, easing: EASE });
+    const glide = f.animate([{ ...box(from), borderRadius: '16px' }, { ...box(to), borderRadius: '20px' }], { duration: DUR, easing: EASE, fill: 'forwards' });
+    revealTitle(DUR * .55);
+    setTimeout(() => headRV().forEach((el, k) => setTimeout(() => el.classList.add('in'), k * 90)), DUR * .6);
+    await Promise.all([grow.finished, glide.finished]);
+    hero.style.visibility = ''; f.remove(); card.style.visibility = ''; shade.classList.remove('on');
+    busy = false; proj.focus({ preventScroll: true });
+  }
+  async function close() {
+    if (busy || current < 0) return; busy = true;
+    const i = current;
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (RM) { finishClose(); return; }
+    const cardWrap = cardsEls[i], card = cardWrap.querySelector('.wimg'), hero = document.getElementById('pheroImg');
+    const cr0 = card.getBoundingClientRect();
+    if (cr0.top < 70 || cr0.bottom > innerHeight) { document.documentElement.style.overflow = ''; card.scrollIntoView({ block: 'center' }); document.documentElement.style.overflow = 'hidden'; }
+    const from = hero.getBoundingClientRect(), to = card.getBoundingClientRect();
+    const f = flyBox(WORK[i], hero.querySelector('img'));
+    hero.style.visibility = 'hidden'; card.style.visibility = 'hidden';
+    pc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR * .35, easing: 'ease-out', fill: 'forwards' });
+    const shrink = proj.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: rectClip(to, 16) }], { duration: DUR, easing: EASE, fill: 'forwards' });
+    const glide = f.animate([{ ...box(from), borderRadius: '20px' }, { ...box(to), borderRadius: '16px' }], { duration: DUR, easing: EASE, fill: 'forwards' });
+    await Promise.all([shrink.finished, glide.finished]);
+    card.style.visibility = ''; f.remove();
+    finishClose();
+    proj.getAnimations().forEach(a => a.cancel()); pc.getAnimations().forEach(a => a.cancel());
+    cardWrap.focus({ preventScroll: true });
+  }
+  function finishClose() {
+    proj.classList.remove('show'); document.documentElement.style.overflow = '';
+    pc.querySelectorAll('video').forEach(v => v.pause());
+    shade.classList.remove('on'); current = -1; busy = false;
+  }
+  async function switchTo(i) {
+    if (busy) return; busy = true;
+    await pc.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-24px)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).finished;
+    current = i; render(i); proj.scrollTop = 0;
+    history.replaceState(null, '', '#' + WORK[i].id);
+    pc.getAnimations().forEach(a => a.cancel());
+    pc.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' });
+    revealTitle(120);
+    setTimeout(() => headRV().forEach((el, k) => setTimeout(() => el.classList.add('in'), k * 110)), 250);
+    busy = false;
+  }
+  cardsEls.forEach((c, i) => c.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault(); open(i);
   }));
-  // coming back (browser back / bfcache): clear any transition layers
-  addEventListener('pageshow', () => { root.querySelectorAll('.nh-page,.flyimg').forEach(el => el.remove()); going = false; });
+  document.getElementById('backB').addEventListener('click', () => close());
+  addEventListener('keydown', e => { if (e.key === 'Escape' && current >= 0) close(); });
+  // deep links (#adobe, #gesture, …) open that project directly
+  const k0 = WORK.findIndex(w => '#' + w.id === location.hash);
+  if (k0 >= 0) open(k0, true);
+  addEventListener('hashchange', () => {
+    const k = WORK.findIndex(w => '#' + w.id === location.hash);
+    if (k < 0) return;
+    if (current < 0) open(k, true); else if (current !== k) switchTo(k);
+  });
 }
 
   return () => ac.abort();

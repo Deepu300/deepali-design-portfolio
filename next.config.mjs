@@ -4,27 +4,17 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   async redirects() {
+    // Old case-study URLs now open the matching project page on the home page (v18 layout).
+    const to = (id) => `/#${id}`;
     return [
-      {
-        source: "/work/rethink-ai-shapes",
-        destination: "/tool-properties-panel.html",
-        permanent: false,
-      },
-      {
-        source: "/work/rethink-ai-shapes/",
-        destination: "/tool-properties-panel.html",
-        permanent: false,
-      },
-      {
-        source: "/work/gesture-based-authentication",
-        destination: "/gesture-authentication.html",
-        permanent: false,
-      },
-      {
-        source: "/work/gesture-based-authentication/",
-        destination: "/gesture-authentication.html",
-        permanent: false,
-      },
+      { source: "/tool-properties-panel.html", destination: to("adobe"), permanent: false },
+      { source: "/work/rethink-ai-shapes", destination: to("adobe"), permanent: false },
+      { source: "/work/rethink-ai-shapes/", destination: to("adobe"), permanent: false },
+      { source: "/gesture-authentication.html", destination: to("gesture"), permanent: false },
+      { source: "/work/gesture-based-authentication", destination: to("gesture"), permanent: false },
+      { source: "/work/gesture-based-authentication/", destination: to("gesture"), permanent: false },
+      { source: "/work/haptic-wallpapers", destination: to("haptic"), permanent: false },
+      { source: "/work/soundscape-navigation", destination: to("sound"), permanent: false },
     ];
   },
 };
