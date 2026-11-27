@@ -24,7 +24,7 @@ const Provider = ({ children, ...props }) => {
       enableSystem={false}
       disableTransitionOnChange={false}
     >
-      {newElement}
+      {pathname === "/" ? null : newElement}
       {isOpen ? (
         <></>
       ) : pathname == "/adobe-internship-project" ? (
@@ -32,7 +32,7 @@ const Provider = ({ children, ...props }) => {
       ) : (
         middle
       )}
-      {footer}
+      {pathname === "/" ? null : footer}
     </ThemeProvider>
   );
 };

@@ -267,3 +267,6 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+/* new home page: plain white canvas */
+html.nh-active, html.nh-active body { background: #fff !important; }

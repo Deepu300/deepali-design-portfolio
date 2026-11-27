@@ -1,0 +1,38 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import MARKUP from "./markup";
+import { initNewHome } from "./initNewHome";
+import { soraFont, interTightFont, plexMonoFont } from "@/utils/fonts";
+import "./new-home.css";
+
+// The new home page: opener → intro → work. Markup is static; behaviour lives in initNewHome.
+export default function NewHome() {
+  const ref = useRef(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    document.documentElement.classList.add("nh-active");
+    const navigate = (href) => {
+      if (href.endsWith(".html") || href.startsWith("http")) window.location.href = href;
+      else router.push(href);
+    };
+    const cleanup = initNewHome({ root, navigate });
+    return () => {
+      cleanup?.();
+      document.documentElement.classList.remove("nh-active");
+      document.documentElement.style.overflow = "";
+    };
+  }, [router]);
+
+  return (
+    <div
+      ref={ref}
+      className={`nh ${soraFont.variable} ${interTightFont.variable} ${plexMonoFont.variable}`}
+      dangerouslySetInnerHTML={{ __html: MARKUP }}
+    />
+  );
+}

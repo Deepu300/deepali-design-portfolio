@@ -10,7 +10,8 @@ export default function PageTransition({ children }) {
     <AnimatePresence mode="wait">
       <motion.div
         key={pathname}
-        initial={{ opacity: 0, y: 50 }}
+        // the new home page runs its own opener; don't slide it in (a transform would also offset its fixed layers)
+        initial={pathname === "/" ? false : { opacity: 0, y: 50 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
         style={{ width: "100%" }}
