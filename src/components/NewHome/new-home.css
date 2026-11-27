@@ -207,3 +207,7 @@
 .nh .psec p{max-width:66ch}
 @media (max-width:600px){.nh .pmedia.n2,.nh .pmedia.n3,.nh .pmedia.n4,.nh .pmedia.n5,.nh .pmedia.n6,.nh .pmedia.n7{grid-template-columns:1fr 1fr}}
 
+
+/* video covers (first four projects): cards, project hero, next-project thumb, flying cover */
+.nh .wimg video.cov,.nh .phero .img video,.nh .pnext .nimg video,.nh .flyimg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.nh .wcard:hover .wimg video.cov{transform:scale(1.035);transition:transform .9s cubic-bezier(.22,1,.36,1)}

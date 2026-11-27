@@ -33,7 +33,9 @@ const WORK = PROJECTS;
 const grid = document.getElementById('grid');
 grid.innerHTML = WORK.map(w => `
   <a class="wcard" href="#${w.id}">
-    <div class="wimg" style="--fb:${w.fb}"><img alt="${esc(w.short)}" src="${esc(w.img)}" loading="lazy"><img class="hov" alt="" src="${esc(w.img2)}" loading="lazy"></div>
+    <div class="wimg" style="--fb:${w.fb}">${w.video
+      ? `<video class="cov" src="${esc(w.video)}" poster="${esc(w.img)}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(w.short)}"></video>`
+      : `<img alt="${esc(w.short)}" src="${esc(w.img)}" loading="lazy"><img class="hov" alt="" src="${esc(w.img2)}" loading="lazy">`}</div>
     <h3>${esc(w.card)} <span class="arr" aria-hidden="true">→</span></h3>
     <p class="meta">${w.meta.map(esc).join(' · ')}</p>
   </a>`).join('');
@@ -265,6 +267,7 @@ run();
   (function tl() { if (!alive()) return; cx += (tx - cx) * .22; cy += (ty - cy) * .22; tip.style.left = cx + 'px'; tip.style.top = cy + 'px'; requestAnimationFrame(tl); })();
 
   const imgHTML = w => `<img alt="" src="${esc(w.img)}" onerror="this.remove()">`;
+  const coverHTML = w => w.video ? `<video src="${esc(w.video)}" poster="${esc(w.img)}" autoplay muted loop playsinline preload="auto"></video>` : imgHTML(w);
   const mediaHTML = list => !list || !list.length ? '' : `<div class="pmedia n${list.length}">${list.map(m => /\.mp4$/i.test(m)
     ? `<video src="${esc(m)}" autoplay muted loop playsinline preload="metadata"></video>`
     : `<img src="${esc(m)}" alt="" loading="lazy">`).join('')}</div>`;
@@ -278,7 +281,7 @@ run();
         <p class="psub rv">${esc(d.sub)}</p>
         <dl class="pmeta rv">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       </header>
-      <div class="phero rv"><div class="img" id="pheroImg" style="--fb:${d.fb}">${imgHTML(d)}</div></div>
+      <div class="phero rv"><div class="img" id="pheroImg" style="--fb:${d.fb}">${coverHTML(d)}</div></div>
       ${d.stats.length ? `<div class="stats rv">${d.stats.map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
       <div class="pbody">
         <nav class="toc" aria-label="Sections">${d.secs.map(([h]) => `<a href="#${d.id}" data-s="${sid(h)}">${esc(h)}</a>`).join('')}</nav>
@@ -286,7 +289,7 @@ run();
           ? `<p>The full process, research and visuals live on Behance.</p><a class="pcta" href="${esc(d.href)}" target="_blank" rel="noopener noreferrer">View on Behance ↗</a>`
           : ps.map(t => `<p>${esc(t)}</p>`).join('')}${mediaHTML(media)}</section>`).join('')}</div>
       </div>
-      <div class="pnext"><button id="nextB"><span><span class="lbl">Next project</span><span class="nt">${esc(nx.title)} →</span></span><span class="nimg" style="--fb:${nx.fb}">${imgHTML(nx)}</span></button></div>`;
+      <div class="pnext"><button id="nextB"><span><span class="lbl">Next project</span><span class="nt">${esc(nx.title)} →</span></span><span class="nimg" style="--fb:${nx.fb}">${coverHTML(nx)}</span></button></div>`;
     document.getElementById('pcount').textContent = `${String(i + 1).padStart(2, '0')} / ${String(WORK.length).padStart(2, '0')}`;
     pc.querySelectorAll('.toc a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById(a.dataset.s).scrollIntoView({ behavior: 'smooth' }); }));
     document.getElementById('nextB').addEventListener('click', () => switchTo((i + 1) % WORK.length));
@@ -303,11 +306,16 @@ run();
   }
   const EASE = 'cubic-bezier(.7,0,.2,1)', DUR = 760;
   const rectClip = (r, rad) => `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round ${rad}px)`;
-  const flyBox = (w, srcImg) => {
+  const flyBox = (w, src) => {
     const f = document.createElement('div'); f.className = 'flyimg'; f.style.setProperty('--fb', w.fb);
-    if (srcImg && srcImg.naturalWidth) f.innerHTML = `<img alt="" src="${esc(srcImg.src)}">`;
+    if (src && src.tagName === 'VIDEO') {
+      const v = document.createElement('video');
+      v.src = src.currentSrc || src.src; v.muted = true; v.loop = true; v.playsInline = true; v.poster = src.poster || '';
+      v.currentTime = src.currentTime || 0; f.appendChild(v); v.play().catch(() => {});
+    } else if (src && src.naturalWidth) f.innerHTML = `<img alt="" src="${esc(src.src)}">`;
     root.appendChild(f); return f;
   };
+  const syncVideo = (from, to) => { const a = from && from.querySelector('video'), b = to && to.querySelector('video'); if (a && b) { try { b.currentTime = a.currentTime; b.play().catch(() => {}); } catch (e) {} } };
   const box = r => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
   const headRV = () => [...pc.querySelectorAll('.phead .rv')];
   async function open(i, fromHash) {
@@ -322,7 +330,14 @@ run();
     const card = cardsEls[i].querySelector('.wimg'), hero = document.getElementById('pheroImg');
     const from = card.getBoundingClientRect(), to = hero.getBoundingClientRect();
     hero.parentElement.classList.add('in'); hero.style.visibility = 'hidden';
-    const f = flyBox(WORK[i], card.querySelector('img:not(.hov)'));
+    const cardVid = card.querySelector('video');
+    let f;
+    if (cardVid) {
+      // move the live video itself, so the frame keeps playing through the transition
+      f = flyBox(WORK[i], null); hero.querySelector('video')?.remove();
+      const keep = cardVid.cloneNode(); keep.currentTime = cardVid.currentTime; card.prepend(keep);
+      f.appendChild(cardVid); cardVid.play().catch(() => {});
+    } else f = flyBox(WORK[i], card.querySelector('img:not(.hov)'));
     card.style.visibility = 'hidden';
     shade.classList.add('on');
     const grow = proj.animate([{ clipPath: rectClip(from, 16) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: DUR, easing: EASE });
@@ -330,6 +345,8 @@ run();
     revealTitle(DUR * .55);
     setTimeout(() => headRV().forEach((el, k) => setTimeout(() => el.classList.add('in'), k * 90)), DUR * .6);
     await Promise.all([grow.finished, glide.finished]);
+    const flying = f.querySelector('video');
+    if (cardVid && flying) { hero.prepend(flying); flying.play().catch(() => {}); const k = card.querySelector('video'); if (k) { try { k.currentTime = flying.currentTime; k.play().catch(() => {}); } catch (e) {} } }
     hero.style.visibility = ''; f.remove(); card.style.visibility = ''; shade.classList.remove('on');
     busy = false; proj.focus({ preventScroll: true });
   }
@@ -342,12 +359,17 @@ run();
     const cr0 = card.getBoundingClientRect();
     if (cr0.top < 70 || cr0.bottom > innerHeight) { document.documentElement.style.overflow = ''; card.scrollIntoView({ block: 'center' }); document.documentElement.style.overflow = 'hidden'; }
     const from = hero.getBoundingClientRect(), to = card.getBoundingClientRect();
-    const f = flyBox(WORK[i], hero.querySelector('img'));
+    const heroVid = hero.querySelector('video');
+    let f;
+    if (heroVid) { f = flyBox(WORK[i], null); f.appendChild(heroVid); heroVid.play().catch(() => {}); }
+    else f = flyBox(WORK[i], hero.querySelector('img'));
     hero.style.visibility = 'hidden'; card.style.visibility = 'hidden';
     pc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR * .35, easing: 'ease-out', fill: 'forwards' });
     const shrink = proj.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: rectClip(to, 16) }], { duration: DUR, easing: EASE, fill: 'forwards' });
     const glide = f.animate([{ ...box(from), borderRadius: '20px' }, { ...box(to), borderRadius: '16px' }], { duration: DUR, easing: EASE, fill: 'forwards' });
     await Promise.all([shrink.finished, glide.finished]);
+    const back = f.querySelector('video');
+    if (heroVid && back) { card.querySelector('video')?.remove(); back.className = 'cov'; card.prepend(back); back.play().catch(() => {}); }
     card.style.visibility = ''; f.remove();
     finishClose();
     proj.getAnimations().forEach(a => a.cancel()); pc.getAnimations().forEach(a => a.cancel());
