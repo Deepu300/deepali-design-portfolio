@@ -1,5 +1,7 @@
 // Project pages in the v18 layout. Text, images, videos and GIFs come from the current case studies.
 // media: string path (image / gif / .mp4 video). Two or more items in a section show as a grid.
+// Section text items can be a string (paragraph), an array of strings (bullet list) or { hl: "…" } (highlighted paragraph).
+// Optional 4th item: an infographic key (or array of keys) from hdfcViz.js, rendered after the text.
 const PROJECTS = [
   {
     id: "adobe",
@@ -108,22 +110,33 @@ const PROJECTS = [
     ],
   },
   {
-    id: "desi",
-    short: "Desi Cart",
-    card: "Helping people discover authentic GI products and MSMEs scale online",
-    meta: ["E-commerce", "Branding", "Social Impact"],
-    img: "/desicart1.png",
-    img2: "/desicart2.png",
-    fb: "#f6efe6",
-    href: "https://www.behance.net/gallery/179269803/Desi-Cart-Reviving-Indian-Art-Connecting-Consumers",
-    eyebrow: "E-commerce · Branding · Social impact",
-    title: "Desi Cart",
-    sub: "Reviving Indian art and connecting consumers with authentic Geographical Indication products.",
-    facts: [["Focus", "E-commerce, Branding"], ["For", "Shoppers and MSMEs"], ["Theme", "Social impact"]],
-    stats: [],
+    id: "hdfc",
+    short: "HDFC Field Force App",
+    card: "Restructuring HDFC Bank’s field inspection audit around how officers actually work",
+    meta: ["HDFC Bank", "Enterprise UX", "Information Architecture"],
+    img: "/hdfc1.jpg",
+    video: "/hdfc-field-force.mp4",
+    img2: "/hdfc2.jpg",
+    fb: "#e6ebf5",
+    eyebrow: "HDFC Bank · Field Force App · Internship",
+    title: "BC Inspection, Field Force App",
+    sub: "UX research and information architecture: turning a 40+ question compliance audit into six task-based inspection steps, without losing a single required check.",
+    facts: [["Role", "Product Design Intern"], ["Timeline", "Feb – Apr 2024"], ["Location", "Mumbai, India"], ["Scope", "Task analysis, IA & interaction logic"]],
+    stats: [["40+", "audit questions analysed"], ["6", "task-based sections"], ["5", "stakeholder groups mapped"], ["~20%", "lower task-completion time (reported)"]],
     secs: [
-      ["Overview", ["An e-commerce platform for Geographical Indications, empowering users to discover authentic products online and providing MSMEs a platform to organically scale."], ["/desicart2.png"]],
-      ["Full case study", ["__cta__"]],
+      ["Overview", ["Business Correspondent (BC) locations extend banking services beyond conventional branches. HDFC Bank field officers visit these locations to inspect operational conditions, verify documentation and compliance, gather customer feedback, and capture photographic evidence. The Field Force App supports the recording of these inspections.", { hl: "The existing questionnaire was lengthy and organised around questions rather than the work officers performed on site. My project reframed it as a sequence of meaningful inspection tasks, grouped related checks, and introduced conditional follow-ups so officers could collect the required information with less unnecessary effort." }], null, "thesis"],
+      ["Context", ["A BC is a local banking agent that brings bank services to places without a branch. Field officers audit these points on-site, and the Field Force App turns each visit into a record that operations and compliance teams can review."], null, "journey_bc"],
+      ["Design tension", ["Reducing the number of visible questions at any moment is useful only if required checks and applicable follow-ups are still captured."], null, "tension"],
+      ["Existing workflow", ["The original questionnaire was structured as broad numbered question groups (Q1–Q6). Across roughly 40+ questions, officers had to interpret what was being requested, locate information in the physical environment, and decide how to record it. The structure did not consistently express the sequence of work."], null, "sheet"],
+      ["Scope of the audit", ["Every inspection had to cover six areas of the BC location."], null, "covered"],
+      ["Problem", ["Length and density increased the effort needed to navigate the form. Related checks were not always presented as coherent tasks, and conditional situations created unnecessary questions."], null, "pains"],
+      ["Research", ["I examined the existing questionnaire as an operational workflow rather than as a set of screens: mapping stakeholders, inventorying questions, identifying the information each question sought, and categorising the action required to answer it. The field context shaped the structure: mobile use, physical movement, conversations with people, document review and evidence capture."], null, "taxonomy"],
+      ["Insight", ["The questionnaire combined different kinds of work inside a uniform question-based structure. Officers don’t experience an inspection as a list of abstract questions; they experience a series of actions: look at the location, examine records, speak to people, verify information and document evidence.", "The opportunity: align the information architecture with the officer’s mental model and use conditional logic to cut irrelevant work, while preserving all required audit content."], null, "hmw"],
+      ["New architecture", ["The redesign converted a flat, question-oriented experience into six task-oriented sections, each keeping related checks together and reducing switching between unrelated activities."], null, "ia"],
+      ["Screens", [], null, "screens"],
+      ["Design decisions", ["Verification questions support clear status capture, observations get a descriptive response, and evidence tasks require photographs, so no single interaction pattern is forced onto every type of information."], null, "decisions"],
+      ["Impact", ["Approximately 20% lower task-completion time, alongside improved data-collection accuracy, as reported in project materials. The original baseline, test conditions and sample size were not documented, so these are design rationales rather than independently measured effects."], null, "impact"],
+      ["Reflection", ["Enterprise UX isn’t always about making an interface visually simpler. Sometimes the most valuable intervention is restructuring the underlying workflow so the system supports real-world work. In a regulated environment, good design has to balance usability, data quality and institutional accountability."]],
     ],
   },
   {

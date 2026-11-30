@@ -71,17 +71,17 @@ export const ProjectsList = [
   //   link: "https://www.behance.net/gallery/178420267/UNCLOUDED-UXUI-Case-Study",
   // },
   {
-    id: "u13vto",
-    thumbnail: ["desicart1.png", "desicart2.png"],
-    projectTitle: "Desi Cart",
+    id: "hd7fc1",
+    thumbnail: ["hdfc1.jpg", "hdfc2.jpg"],
+    projectTitle: "HDFC Field Force App",
     projectDesc:
-      "E-commerce platform for Geographical Indicators, empowering users to discover authentic products online and providing MSMEs a platform to organically scale.",
+      "Restructured HDFC Bank's BC inspection audit into six task-based sections with conditional follow-ups.",
     tags: [
-      { label: "E-commerce", text: "#4D5F86", bg: "#BCCBEA" },
-      { label: "Branding", text: "#883737", bg: "#DEC2C2" },
-      { label: "Social Impact", text: "#883737", bg: "#DEC2C2" },
+      { label: "HDFC Bank", text: "#4D5F86", bg: "#BCCBEA" },
+      { label: "Enterprise UX", text: "#556354", bg: "#BECFBC" },
+      { label: "Information Architecture", text: "#714C8F", bg: "#DDD3F4" },
     ],
-    link: "https://www.behance.net/gallery/179269803/Desi-Cart-Reviving-Indian-Art-Connecting-Consumers",
+    link: "/#hdfc",
   },
   {
     id: "au5b9l",

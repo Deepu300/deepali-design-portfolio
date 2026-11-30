@@ -1,4 +1,5 @@
 import PROJECTS from "./projectData";
+import VIZ, { initViz } from "./hdfcViz";
 
 // New home page behaviour: opener (eyes → typewriter → taxi), nav mascot, work grid and transitions.
 // Runs once the static markup is mounted; returns a cleanup function.
@@ -285,12 +286,13 @@ run();
       ${d.stats.length ? `<div class="stats rv">${d.stats.map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
       <div class="pbody">
         <nav class="toc" aria-label="Sections">${d.secs.map(([h]) => `<a href="#${d.id}" data-s="${sid(h)}">${esc(h)}</a>`).join('')}</nav>
-        <div>${d.secs.map(([h, ps, media]) => `<section class="psec rv" id="${sid(h)}"><h2>${esc(h)}</h2>${ps[0] === '__cta__'
+        <div>${d.secs.map(([h, ps, media, viz]) => `<section class="psec rv" id="${sid(h)}"><h2>${esc(h)}</h2>${ps[0] === '__cta__'
           ? `<p>The full process, research and visuals live on Behance.</p><a class="pcta" href="${esc(d.href)}" target="_blank" rel="noopener noreferrer">View on Behance ↗</a>`
-          : ps.map(t => `<p>${esc(t)}</p>`).join('')}${mediaHTML(media)}</section>`).join('')}</div>
+          : ps.map(t => Array.isArray(t) ? `<ul>${t.map(li => `<li>${esc(li)}</li>`).join('')}</ul>` : t && t.hl ? `<p><mark class="hl">${esc(t.hl)}</mark></p>` : `<p>${esc(t)}</p>`).join('')}${mediaHTML(media)}${viz ? [].concat(viz).map(k => VIZ[k] || '').join('') : ''}</section>`).join('')}</div>
       </div>
       <div class="pnext"><button id="nextB"><span><span class="lbl">Next project</span><span class="nt">${esc(nx.title)} →</span></span><span class="nimg" style="--fb:${nx.fb}">${coverHTML(nx)}</span></button></div>`;
     document.getElementById('pcount').textContent = `${String(i + 1).padStart(2, '0')} / ${String(WORK.length).padStart(2, '0')}`;
+    initViz(pc);
     pc.querySelectorAll('.toc a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById(a.dataset.s).scrollIntoView({ behavior: 'smooth' }); }));
     document.getElementById('nextB').addEventListener('click', () => switchTo((i + 1) % WORK.length));
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root: proj, threshold: .08 });
