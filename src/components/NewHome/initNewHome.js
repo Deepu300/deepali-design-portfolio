@@ -1,5 +1,8 @@
 import PROJECTS from "./projectData";
-import VIZ, { initViz } from "./hdfcViz";
+import HDFC_VIZ, { initViz } from "./hdfcViz";
+import ADOBE_VIZ, { initAdobeViz } from "./adobeViz";
+
+const VIZ = { ...HDFC_VIZ, ...ADOBE_VIZ };
 
 // New home page behaviour: opener (eyes → typewriter → taxi), nav mascot, work grid and transitions.
 // Runs once the static markup is mounted; returns a cleanup function.
@@ -27,6 +30,8 @@ const SH = {
 };
 const svg = (type, c) => `<svg viewBox="0 0 40 40">${SH[type](c)}</svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+// Inline highlighter: [[y:text]] → yellow, b blue, p pink, g green (escaped first).
+const rich = (t) => esc(t).replace(/\[\[(y|b|p|g):(.+?)\]\]/g, '<mark class="hl hl-$1">$2</mark>');
 const SPRING = 'cubic-bezier(.34,1.45,.64,1)';
 
 /* ---------- work (content from deepalibabuta.in) ---------- */
@@ -288,11 +293,12 @@ run();
         <nav class="toc" aria-label="Sections">${d.secs.map(([h]) => `<a href="#${d.id}" data-s="${sid(h)}">${esc(h)}</a>`).join('')}</nav>
         <div>${d.secs.map(([h, ps, media, viz]) => `<section class="psec rv" id="${sid(h)}"><h2>${esc(h)}</h2>${ps[0] === '__cta__'
           ? `<p>The full process, research and visuals live on Behance.</p><a class="pcta" href="${esc(d.href)}" target="_blank" rel="noopener noreferrer">View on Behance ↗</a>`
-          : ps.map(t => Array.isArray(t) ? `<ul>${t.map(li => `<li>${esc(li)}</li>`).join('')}</ul>` : t && t.hl ? `<p><mark class="hl">${esc(t.hl)}</mark></p>` : `<p>${esc(t)}</p>`).join('')}${mediaHTML(media)}${viz ? [].concat(viz).map(k => VIZ[k] || '').join('') : ''}</section>`).join('')}</div>
+          : ps.map(t => Array.isArray(t) ? `<ul>${t.map(li => `<li>${rich(li)}</li>`).join('')}</ul>` : t && t.hl ? `<p><mark class="hl">${rich(t.hl)}</mark></p>` : `<p>${rich(t)}</p>`).join('')}${mediaHTML(media)}${viz ? [].concat(viz).map(k => VIZ[k] || '').join('') : ''}</section>`).join('')}</div>
       </div>
       <div class="pnext"><button id="nextB"><span><span class="lbl">Next project</span><span class="nt">${esc(nx.title)} →</span></span><span class="nimg" style="--fb:${nx.fb}">${coverHTML(nx)}</span></button></div>`;
     document.getElementById('pcount').textContent = `${String(i + 1).padStart(2, '0')} / ${String(WORK.length).padStart(2, '0')}`;
     initViz(pc);
+    initAdobeViz(pc);
     pc.querySelectorAll('.toc a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById(a.dataset.s).scrollIntoView({ behavior: 'smooth' }); }));
     document.getElementById('nextB').addEventListener('click', () => switchTo((i + 1) % WORK.length));
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root: proj, threshold: .08 });
