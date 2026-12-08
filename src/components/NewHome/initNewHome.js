@@ -47,28 +47,6 @@ grid.innerHTML = WORK.map(w => `
     <h3>${esc(w.card)} <span class="arr" aria-hidden="true">→</span></h3>
     <p class="meta">${w.meta.map(esc).join(' · ')}</p>
   </a>`).join('');
-/* ---------- work filters ---------- */
-const FILTERS = [['all', 'All'], ['internship', 'Internships'], ['ai', 'AI'], ['hardware', 'Hardware'], ['concept', 'Concepts']];
-const filterBar = document.getElementById('wfilters');
-let activeFilter = 'all';
-filterBar.innerHTML = FILTERS.map(([k, label]) => {
-  const n = k === 'all' ? WORK.length : WORK.filter(w => (w.tags || []).includes(k)).length;
-  return n ? `<button type="button" class="wf${k === 'all' ? ' on' : ''}" data-f="${k}" aria-pressed="${k === 'all'}">${label}</button>` : '';
-}).join('');
-function setFilter(k) {
-  activeFilter = k;
-  filterBar.querySelectorAll('.wf').forEach(b => { const on = b.dataset.f === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const shown = [];
-  [...grid.children].forEach((el, i) => {
-    const show = k === 'all' || (WORK[i].tags || []).includes(k);
-    el.hidden = !show;
-    if (show) shown.push(el);
-  });
-  if (!RM) shown.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(18px) scale(.985)' }, { opacity: 1, transform: 'none' }],
-    { duration: 520, delay: i * 70, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
-}
-filterBar.addEventListener('click', e => { const b = e.target.closest('.wf'); if (b && b.dataset.f !== activeFilter) setFilter(b.dataset.f); });
-
 grid.querySelectorAll('img.hov').forEach(img => { img.addEventListener('load', () => img.classList.add('ok')); if (img.complete && img.naturalWidth) img.classList.add('ok'); img.addEventListener('error', () => img.remove()); });
 grid.querySelectorAll('img:not(.hov)').forEach(img => {
   const ok = () => img.classList.add('ok');
@@ -129,6 +107,7 @@ function finish() {
   blueShape.classList.remove('landing'); blueShape.style.visibility = '';
   startHero(false);
 }
+document.querySelector('.nav .brand')?.addEventListener('click', () => { try { sessionStorage.setItem('nh-skip', '1'); } catch (e) {} });
 const markSeen = () => { try { sessionStorage.setItem('nh-intro', '1'); } catch (e) {} };
 const guard = async p => { await p; if (done || ac.signal.aborted) throw 0; };
 const eyeLid = (g, k) => g.setAttribute('transform', `translate(0 16) scale(1 ${k.toFixed(3)}) translate(0 -16)`);
@@ -141,8 +120,14 @@ async function typeInto(line, text, speed) {
 }
 
 async function run() {
-  let seen = false; try { seen = sessionStorage.getItem('nh-intro') === '1'; } catch (e) {}
-  if (RM || seen || location.hash === '#work' || WORK.some(w => '#' + w.id === location.hash) || !eyesEl || !iblob || !story) { finish(); if (location.hash === '#work') document.getElementById('work')?.scrollIntoView(); return; }
+  // A browser reload always replays the intro. Clicking "Dee" (which sets nh-skip) goes straight to home.
+  // Otherwise the intro plays once per session.
+  let seen = false, skipOnce = false;
+  try { seen = sessionStorage.getItem('nh-intro') === '1'; skipOnce = sessionStorage.getItem('nh-skip') === '1'; sessionStorage.removeItem('nh-skip'); } catch (e) {}
+  const navType = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
+  const firstInit = !window.__nhInit; window.__nhInit = true;
+  const reloaded = firstInit && navType === 'reload';
+  if (RM || skipOnce || (seen && !reloaded) || location.hash === '#work' || WORK.some(w => '#' + w.id === location.hash) || !eyesEl || !iblob || !story) { finish(); if (location.hash === '#work') document.getElementById('work')?.scrollIntoView(); return; }
   [eyesEl, story].forEach(el => el && el.addEventListener('click', finish));
   try {
     /* 1. one continuous character: the red screen is its face, zoomed in close */
@@ -389,7 +374,6 @@ run();
     const i = current;
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     if (RM) { finishClose(); return; }
-    if (cardsEls[i].hidden) setFilter('all'); // closing onto a filtered-out card: show everything again
     const cardWrap = cardsEls[i], card = cardWrap.querySelector('.wimg'), hero = document.getElementById('pheroImg');
     const cr0 = card.getBoundingClientRect();
     if (cr0.top < 70 || cr0.bottom > innerHeight) { document.documentElement.style.overflow = ''; card.scrollIntoView({ block: 'center' }); document.documentElement.style.overflow = 'hidden'; }

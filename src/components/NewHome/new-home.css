@@ -1074,14 +1074,7 @@
 .nh .pmeta:has(> div:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(32px,5vw,64px)}
 @media (max-width:760px){.nh .pmeta:has(> div:nth-child(3):last-child){grid-template-columns:1fr 1fr;column-gap:24px;row-gap:20px}}
 
-/* Home: project filters above the work grid */
-.nh .wfilters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 clamp(22px,3vw,34px)}
-.nh .wf{appearance:none;display:inline-flex;align-items:center;padding:9px 16px;border-radius:999px;border:1px solid #E6E6E6;background:#fff;color:#333;font-weight:500;font-size:14px;line-height:1;font-family:inherit;cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .25s}
-.nh .wf:hover{border-color:#cfcfcf;transform:translateY(-1px)}
-.nh .wf.on{background:#111;border-color:#111;color:#fff}
-.nh .wf:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .nh .wcard[hidden]{display:none}
-@media (max-width:760px){.nh .wfilters{flex-wrap:nowrap;overflow-x:auto;margin-left:-4px;padding:2px 4px;scrollbar-width:none}.nh .wfilters::-webkit-scrollbar{display:none}.nh .wf{flex:none;padding:8px 14px;font-size:13.5px}}
 
 /* ---------- Haptic Wallpapers visuals (.hk), used by hapticViz.js ----------
    Cream canvas, thick black outlines, flat orange / mustard / black, round nodes joined by bold lines. */
@@ -1592,3 +1585,5 @@
   .nh .hk-thx-ph{width:112px;height:112px}
 }
 .nh .hk-lab .hk-node b{color:var(--hk-ink)!important}
+.nh .co p:first-child{margin-top:0}
+.nh .co p b[style]{font-weight:700}
