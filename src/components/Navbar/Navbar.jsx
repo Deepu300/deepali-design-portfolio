@@ -36,7 +36,7 @@ const Navbar = ({ isOpen, setIsOpen }) => {
   return (
     <header className="site-header">
       <nav className="site-nav" aria-label="Primary">
-        <Link href="/" className="brand">
+        <Link href="/" className="brand" onClick={() => { try { sessionStorage.setItem("nh-skip", "1"); } catch (e) {} }}>
           <span className="brand__dee">Dee</span>
           <img
             src="/images/lotus.png?v=2"
@@ -97,7 +97,7 @@ const Navbar = ({ isOpen, setIsOpen }) => {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.25 }}
           >
-            <Link href="/" onClick={() => setIsOpen(false)}>
+            <Link href="/" onClick={() => { setIsOpen(false); try { sessionStorage.setItem("nh-skip", "1"); } catch (e) {} }}>
               <li className="nav-list-mobile__item">Home</li>
             </Link>
             {navList.map((link) => (

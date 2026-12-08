@@ -54,7 +54,7 @@ export function SiteNav() {
   return (
     <header className="v18-nav" ref={ref}>
       <div className="v18-nav__in">
-        <Link className="v18-brand" href="/">
+        <Link className="v18-brand" href="/" onClick={() => { try { sessionStorage.setItem("nh-skip", "1"); } catch (e) {} }}>
           <span className="v18-logo">Dee</span>
           <Blob />
           <span className="v18-role">Product + Interaction Designer</span>
