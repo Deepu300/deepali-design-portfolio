@@ -2,8 +2,9 @@ import PROJECTS from "./projectData";
 import HDFC_VIZ, { initViz } from "./hdfcViz";
 import ADOBE_VIZ, { initAdobeViz } from "./adobeViz";
 import GESTURE_VIZ, { initGestureViz } from "./gestureViz";
+import HAPTIC_VIZ, { initHapticViz } from "./hapticViz";
 
-const VIZ = { ...HDFC_VIZ, ...ADOBE_VIZ, ...GESTURE_VIZ };
+const VIZ = { ...HDFC_VIZ, ...ADOBE_VIZ, ...GESTURE_VIZ, ...HAPTIC_VIZ };
 
 // New home page behaviour: opener (eyes → typewriter → taxi), nav mascot, work grid and transitions.
 // Runs once the static markup is mounted; returns a cleanup function.
@@ -313,7 +314,7 @@ run();
       <div class="phero rv"><div class="img" id="pheroImg" style="--fb:${d.fb}">${coverHTML(d)}</div></div>
       ${d.stats.length ? `<div class="stats rv">${d.stats.map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
       <div class="pbody">
-        <nav class="toc" aria-label="Sections">${d.secs.map(([h]) => `<a href="#${d.id}" data-s="${sid(h)}">${esc(h)}</a>`).join('')}</nav>
+        <nav class="toc" aria-label="Sections">${d.secs.filter(([h]) => !(d.tocHide || []).includes(h)).map(([h]) => `<a href="#${d.id}" data-s="${sid(h)}">${esc(h)}</a>`).join('')}</nav>
         <div>${d.secs.map(([h, ps, media, viz]) => `<section class="psec rv" id="${sid(h)}"><h2>${esc(h)}</h2>${ps[0] === '__cta__'
           ? `<p>The full process, research and visuals live on Behance.</p><a class="pcta" href="${esc(d.href)}" target="_blank" rel="noopener noreferrer">View on Behance ↗</a>`
           : ps.map(t => Array.isArray(t) ? `<ul>${t.map(li => `<li>${rich(li)}</li>`).join('')}</ul>` : t && t.hl ? `<p><mark class="hl">${rich(t.hl)}</mark></p>` : `<p>${rich(t)}</p>`).join('')}${mediaHTML(media)}${viz ? [].concat(viz).map(k => VIZ[k] || '').join('') : ''}</section>`).join('')}</div>
@@ -323,12 +324,13 @@ run();
     initViz(pc);
     initAdobeViz(pc);
     initGestureViz(pc);
+    initHapticViz(pc);
     pc.querySelectorAll('.toc a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById(a.dataset.s).scrollIntoView({ behavior: 'smooth' }); }));
     document.getElementById('nextB').addEventListener('click', () => switchTo((i + 1) % WORK.length));
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root: proj, threshold: .08 });
     pc.querySelectorAll('.rv').forEach(el => io.observe(el));
     const secs = [...pc.querySelectorAll('.psec')], links = [...pc.querySelectorAll('.toc a')];
-    proj.onscroll = () => { let k = 0; secs.forEach((sct, j) => { if (sct.getBoundingClientRect().top < 160) k = j; }); links.forEach((l, j) => l.classList.toggle('on', j === k)); };
+    proj.onscroll = () => { let id = links[0] && links[0].dataset.s; secs.forEach(sct => { if (sct.getBoundingClientRect().top < 160 && links.some(l => l.dataset.s === sct.id)) id = sct.id; }); links.forEach(l => l.classList.toggle('on', l.dataset.s === id)); };
   }
   function revealTitle(delay) {
     const words = [...pc.querySelectorAll('#ptitle .w')];
