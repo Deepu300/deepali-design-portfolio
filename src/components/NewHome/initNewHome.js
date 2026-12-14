@@ -3,8 +3,9 @@ import HDFC_VIZ, { initViz } from "./hdfcViz";
 import ADOBE_VIZ, { initAdobeViz } from "./adobeViz";
 import GESTURE_VIZ, { initGestureViz } from "./gestureViz";
 import HAPTIC_VIZ, { initHapticViz } from "./hapticViz";
+import SOUND_VIZ, { initSoundViz } from "./soundViz";
 
-const VIZ = { ...HDFC_VIZ, ...ADOBE_VIZ, ...GESTURE_VIZ, ...HAPTIC_VIZ };
+const VIZ = { ...HDFC_VIZ, ...ADOBE_VIZ, ...GESTURE_VIZ, ...HAPTIC_VIZ, ...SOUND_VIZ };
 
 // New home page behaviour: opener (eyes → typewriter → taxi), nav mascot, work grid and transitions.
 // Runs once the static markup is mounted; returns a cleanup function.
@@ -42,11 +43,16 @@ const grid = document.getElementById('grid');
 grid.innerHTML = WORK.map(w => `
   <a class="wcard" href="#${w.id}">
     <div class="wimg" style="--fb:${w.fb}">${w.video
-      ? `<video class="cov" src="${esc(w.video)}" poster="${esc(w.img)}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(w.short)}"></video>`
+      ? `<video class="cov" src="${esc(w.video)}" poster="${esc(w.img)}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(w.short)}"${w.cardLoopEnd ? ` data-loop-end="${w.cardLoopEnd}"` : ''}></video>`
       : `<img alt="${esc(w.short)}" src="${esc(w.img)}" loading="lazy"><img class="hov" alt="" src="${esc(w.img2)}" loading="lazy">`}</div>
     <h3>${esc(w.card)} <span class="arr" aria-hidden="true">→</span></h3>
     <p class="meta">${w.meta.map(esc).join(' · ')}</p>
   </a>`).join('');
+// card previews can loop on just the start of a longer video; once the video flies into the project hero it plays in full
+grid.querySelectorAll('video[data-loop-end]').forEach(v => {
+  const end = parseFloat(v.dataset.loopEnd);
+  v.addEventListener('timeupdate', () => { if (v.closest('.wimg') && v.currentTime >= end) { v.currentTime = 0; v.play().catch(() => {}); } });
+});
 grid.querySelectorAll('img.hov').forEach(img => { img.addEventListener('load', () => img.classList.add('ok')); if (img.complete && img.naturalWidth) img.classList.add('ok'); img.addEventListener('error', () => img.remove()); });
 grid.querySelectorAll('img:not(.hov)').forEach(img => {
   const ok = () => img.classList.add('ok');
@@ -82,6 +88,19 @@ function intro(fromEyes) {
     { duration: 700, delay: T + 380 + i * 120, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
   [...grid.children].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(40px) scale(.98)' }, { opacity: 1, transform: 'none' }],
     { duration: 900, delay: T + 650 + i * 110, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+}
+
+/* ---------- hero sound toggle (projects with heroSound) ---------- */
+if (typeof window !== "undefined" && !window.__pheroSnd) {
+  window.__pheroSnd = true;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(".phero-snd"); if (!b) return;
+    const v = document.querySelector("#pheroImg video"); if (!v) return;
+    v.muted = !v.muted; if (!v.muted) v.play().catch(() => {});
+    b.setAttribute("aria-pressed", String(!v.muted)); b.classList.toggle("on", !v.muted);
+    b.querySelector("span").textContent = v.muted ? "Sound off" : "Sound on";
+    b.setAttribute("aria-label", v.muted ? "Turn on the video’s sound" : "Turn off the video’s sound");
+  });
 }
 
 /* ---------- opener: eyes -> zoom out -> typewriter story -> hero ---------- */
@@ -296,7 +315,7 @@ run();
         <p class="psub rv">${esc(d.sub)}</p>
         <dl class="pmeta rv">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       </header>
-      <div class="phero rv"><div class="img" id="pheroImg" style="--fb:${d.fb}">${coverHTML(d)}</div></div>
+      <div class="phero rv"><div class="img" id="pheroImg" style="--fb:${d.fb}">${coverHTML(d)}</div>${d.heroSound && d.video ? `<button type="button" class="phero-snd" aria-pressed="false" aria-label="Turn on the video’s sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound off</span></button>` : ""}</div>
       ${d.stats.length ? `<div class="stats rv">${d.stats.map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
       <div class="pbody">
         <nav class="toc" aria-label="Sections">${d.secs.filter(([h]) => !(d.tocHide || []).includes(h)).map(([h]) => `<a href="#${d.id}" data-s="${sid(h)}">${esc(h)}</a>`).join('')}</nav>
@@ -310,6 +329,7 @@ run();
     initAdobeViz(pc);
     initGestureViz(pc);
     initHapticViz(pc);
+    initSoundViz(pc);
     pc.querySelectorAll('.toc a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById(a.dataset.s).scrollIntoView({ behavior: 'smooth' }); }));
     document.getElementById('nextB').addEventListener('click', () => switchTo((i + 1) % WORK.length));
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root: proj, threshold: .08 });
@@ -379,6 +399,8 @@ run();
     if (cr0.top < 70 || cr0.bottom > innerHeight) { document.documentElement.style.overflow = ''; card.scrollIntoView({ block: 'center' }); document.documentElement.style.overflow = 'hidden'; }
     const from = hero.getBoundingClientRect(), to = card.getBoundingClientRect();
     const heroVid = hero.querySelector('video');
+    if (heroVid) heroVid.muted = true; // leaving the project: never carry the hero sound back to the card
+    document.querySelector('.phero-snd')?.remove();
     let f;
     if (heroVid) { f = flyBox(WORK[i], null); f.appendChild(heroVid); heroVid.play().catch(() => {}); }
     else f = flyBox(WORK[i], hero.querySelector('img'));
